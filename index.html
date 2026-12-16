@@ -23,7 +23,7 @@ h2{margin:0;font-size:20px}.note{color:#C5D2E3;font-size:13px}
 .table-wrap{overflow-x:auto}table{width:100%;min-width:760px;border-collapse:collapse;font-variant-numeric:tabular-nums}
 th,td{padding:16px 8px;border-bottom:1px solid #22344F;text-align:right}th{color:#C5D2E3;font-size:13px;cursor:pointer}
 th:first-child,td:first-child{text-align:left}.bar-cell{display:flex;align-items:center;gap:12px}.bar{flex:1;height:8px;background:#22344F;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:#2DD4BF}
-.badge{font-size:13px;font-weight:600;border-radius:6px;padding:4px 10px}.hi{color:#FCA5A5;background:#45202A}.mid{color:#FDE68A;background:#3D3518}.lo{color:#86EFAC;background:#163A2A}
+.badge{font-size:13px;font-weight:600;border-radius:6px;padding:4px 10px}.hi{color:#FCA5A5;background:#45202A}.mid{color:#FDE68A;background:#3D3518}.lo{color:#86EFAC;background:#163A2A}.none{color:#C5D2E3;background:#22344F}
 @keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 @keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes pop{0%{opacity:0;transform:scale(.5)}70%{opacity:1;transform:scale(1.12)}100%{opacity:1;transform:none}}
@@ -74,6 +74,7 @@ const sample=[
 {keyword:'인스타폰트',pc:2600,mb:7400,competition:'중간'},
 {keyword:'인스타줄바꿈',pc:0,mb:0,competition:'낮음'}];
 let data=[...sample],sortKey='total',asc=false;
+const num=v=>{if(typeof v==='number')return v;const n=parseInt(String(v).replace(/[^0-9]/g,''),10);return Number.isFinite(n)?n:0};
 const fmt=n=>Math.round(n).toLocaleString('ko-KR');
 function animateCount(el,target,suffix){
  if(matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent=fmt(target)+suffix;return}
@@ -82,20 +83,20 @@ function animateCount(el,target,suffix){
  el.textContent=fmt(target*e)+suffix;if(k<1)requestAnimationFrame(step)})(start);
 }
 function render(animate=true){document.body.classList.toggle('no-anim',!animate);
- data.forEach(d=>d.total=d.pc+d.mb);
+ data.forEach(d=>{d.pc=num(d.pc);d.mb=num(d.mb);d.total=d.pc+d.mb});
  const valid=data.filter(d=>!d.missing);const total=valid.reduce((s,d)=>s+d.total,0),mb=valid.reduce((s,d)=>s+d.mb,0),pc=total-mb;
  const rate=total?Math.round(mb/total*100):0,max=Math.max(...data.map(d=>d.total),1);
- animateCount(document.getElementById('total'),total,'회');
+ if(animate)animateCount(document.getElementById('total'),total,'회');else document.getElementById('total').textContent=fmt(total)+'회';
  document.getElementById('split').textContent=`모바일 ${fmt(mb)} · PC ${fmt(pc)} · 키워드당 평균 ${valid.length?fmt(total/valid.length):0}회`;
  document.getElementById('ratio').style.width=rate+'%';
  document.getElementById('count').textContent=data.length+'개';
  document.getElementById('input-count').textContent='입력 '+data.length+'개';
- animateCount(document.getElementById('mobile-rate'),rate,'%');
+ if(animate)animateCount(document.getElementById('mobile-rate'),rate,'%');else document.getElementById('mobile-rate').textContent=rate+'%';
  document.getElementById('pc-rate').textContent='PC '+(100-rate)+'%';
  document.getElementById('low-count').textContent=valid.filter(d=>d.competition!=='높음').length+'개';
  document.getElementById('result-title').textContent='조회 결과 '+data.length+'개';
  const sorted=[...data].sort((a,b)=>asc?(a[sortKey]>b[sortKey]?1:-1):(a[sortKey]<b[sortKey]?1:-1));
- document.getElementById('rows').innerHTML=sorted.map((d,i)=>`<tr style="animation-delay:${0.5+i*0.08}s"><td><b>${d.keyword}</b></td><td>${fmt(d.pc)}</td><td>${fmt(d.mb)}</td><td><div class="bar-cell"><b>${fmt(d.total)}</b><div class="bar"><i style="width:${d.total/max*100}%"></i></div></div></td><td><span style="animation-delay:${1+i*0.12}s" class="badge ${d.competition==='높음'?'hi':d.competition==='중간'?'mid':d.competition==='낮음'?'lo':'mid'}">${d.competition}</span></td></tr>`).join('');
+ document.getElementById('rows').innerHTML=sorted.map((d,i)=>`<tr style="animation-delay:${0.5+i*0.08}s"><td><b>${d.keyword}</b></td><td>${fmt(d.pc)}</td><td>${fmt(d.mb)}</td><td><div class="bar-cell"><b>${fmt(d.total)}</b><div class="bar"><i style="width:${d.total/max*100}%"></i></div></div></td><td><span style="animation-delay:${1+i*0.12}s" class="badge ${d.competition==='높음'?'hi':d.competition==='중간'?'mid':d.competition==='낮음'?'lo':'none'}">${d.competition}</span></td></tr>`).join('');
 }
 document.querySelectorAll('th').forEach(th=>th.onclick=()=>{const k=th.dataset.key;asc=sortKey===k?!asc:(k==='keyword'||k==='competition');sortKey=k;render(false)});
 const API='https://keyword-dashboard.lsy6056.workers.dev/';
