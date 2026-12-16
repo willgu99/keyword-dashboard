@@ -38,8 +38,15 @@ th:first-child,td:first-child{text-align:left}.bar-cell{display:flex;align-items
 tbody tr{animation:up .7s cubic-bezier(.22,1,.36,1) backwards}
 tbody tr:hover td{background:#1E2E4A}
 .date:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#5EEAD4;margin-right:7px;animation:glow 1.8s ease-in-out infinite}
+.no-anim *{animation:none!important}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-@media(max-width:640px){.wrap{padding:20px 14px}h1{font-size:24px}.main .big{font-size:38px}input{width:100%}}
+@media(max-width:640px){.wrap{padding:20px 14px}h1{font-size:24px}.main .big{font-size:38px}input,textarea{width:100%!important}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.card.main{grid-column:1/-1}
+.card:not(.main){padding:14px 12px}
+.card:not(.main) span{font-size:12px}
+.card:not(.main) .big{font-size:24px}
+.card:not(.main) .note{font-size:11px}}
 </style></head><body><div class="wrap">
 <div class="head"><div><h1>블로그 대시보드</h1><p class="sub">키워드 대량조회 결과 · 개인용</p></div>
 <div class="controls"><textarea id="keywords" rows="3" aria-label="키워드 입력" placeholder="여기에 키워드를 입력하세요(예:서울아파트,천안분양권)" style="width:340px;max-width:100%;padding:12px 14px;line-height:1.6;resize:vertical"></textarea>
@@ -74,26 +81,26 @@ function animateCount(el,target,suffix){
  (function step(now){const k=Math.min(1,(now-start)/1500),e=1-Math.pow(1-k,3);
  el.textContent=fmt(target*e)+suffix;if(k<1)requestAnimationFrame(step)})(start);
 }
-function render(){
+function render(animate=true){document.body.classList.toggle('no-anim',!animate);
  data.forEach(d=>d.total=d.pc+d.mb);
- const total=data.reduce((s,d)=>s+d.total,0),mb=data.reduce((s,d)=>s+d.mb,0),pc=total-mb;
+ const valid=data.filter(d=>!d.missing);const total=valid.reduce((s,d)=>s+d.total,0),mb=valid.reduce((s,d)=>s+d.mb,0),pc=total-mb;
  const rate=total?Math.round(mb/total*100):0,max=Math.max(...data.map(d=>d.total),1);
  animateCount(document.getElementById('total'),total,'회');
- document.getElementById('split').textContent=`모바일 ${fmt(mb)} · PC ${fmt(pc)} · 키워드당 평균 ${data.length?fmt(total/data.length):0}회`;
+ document.getElementById('split').textContent=`모바일 ${fmt(mb)} · PC ${fmt(pc)} · 키워드당 평균 ${valid.length?fmt(total/valid.length):0}회`;
  document.getElementById('ratio').style.width=rate+'%';
  document.getElementById('count').textContent=data.length+'개';
  document.getElementById('input-count').textContent='입력 '+data.length+'개';
  animateCount(document.getElementById('mobile-rate'),rate,'%');
  document.getElementById('pc-rate').textContent='PC '+(100-rate)+'%';
- document.getElementById('low-count').textContent=data.filter(d=>d.competition!=='높음').length+'개';
+ document.getElementById('low-count').textContent=valid.filter(d=>d.competition!=='높음').length+'개';
  document.getElementById('result-title').textContent='조회 결과 '+data.length+'개';
  const sorted=[...data].sort((a,b)=>asc?(a[sortKey]>b[sortKey]?1:-1):(a[sortKey]<b[sortKey]?1:-1));
- document.getElementById('rows').innerHTML=sorted.map((d,i)=>`<tr style="animation-delay:${0.5+i*0.08}s"><td><b>${d.keyword}</b></td><td>${fmt(d.pc)}</td><td>${fmt(d.mb)}</td><td><div class="bar-cell"><b>${fmt(d.total)}</b><div class="bar"><i style="width:${d.total/max*100}%"></i></div></div></td><td><span style="animation-delay:${1+i*0.12}s" class="badge ${d.competition==='높음'?'hi':d.competition==='중간'?'mid':'lo'}">${d.competition}</span></td></tr>`).join('');
+ document.getElementById('rows').innerHTML=sorted.map((d,i)=>`<tr style="animation-delay:${0.5+i*0.08}s"><td><b>${d.keyword}</b></td><td>${fmt(d.pc)}</td><td>${fmt(d.mb)}</td><td><div class="bar-cell"><b>${fmt(d.total)}</b><div class="bar"><i style="width:${d.total/max*100}%"></i></div></div></td><td><span style="animation-delay:${1+i*0.12}s" class="badge ${d.competition==='높음'?'hi':d.competition==='중간'?'mid':d.competition==='낮음'?'lo':'mid'}">${d.competition}</span></td></tr>`).join('');
 }
-document.querySelectorAll('th').forEach(th=>th.onclick=()=>{const k=th.dataset.key;asc=sortKey===k?!asc:false;sortKey=k;render()});
+document.querySelectorAll('th').forEach(th=>th.onclick=()=>{const k=th.dataset.key;asc=sortKey===k?!asc:(k==='keyword'||k==='competition');sortKey=k;render(false)});
 const API='https://keyword-dashboard.lsy6056.workers.dev/';
 document.getElementById('search').onclick=async()=>{
- const words=document.getElementById('keywords').value.split(',').map(s=>s.trim()).filter(Boolean);
+ const words=document.getElementById('keywords').value.split(/[,\n]/).map(s=>s.trim()).filter(Boolean);
  let pw=document.getElementById('password').value||(function(){try{return localStorage.getItem('dashboard-password')}catch(e){return ''}})();
  if(!pw){alert('대시보드 암호를 입력해 주세요');document.getElementById('password').focus();return}
  try{localStorage.setItem('dashboard-password',pw)}catch(e){}
@@ -106,7 +113,7 @@ document.getElementById('search').onclick=async()=>{
    if(!res.ok)throw new Error(out.error||'조회 실패');
    rows.push(...out.rows);
   }
-  data=words.map(w=>rows.find(d=>d.keyword.replace(/\s/g,'').toUpperCase()===w.replace(/\s/g,'').toUpperCase())||{keyword:w,pc:0,mb:0,competition:'낮음'});
+  data=words.map(w=>rows.find(d=>d.keyword.replace(/\s/g,'').toUpperCase()===w.replace(/\s/g,'').toUpperCase())||{keyword:w,pc:0,mb:0,competition:'결과 없음',missing:true});
   render();document.getElementById('status').textContent='조회 완료';
  }catch(e){document.getElementById('status').textContent=e.message;alert(e.message);try{localStorage.removeItem('dashboard-password')}catch(e){}}
 };
