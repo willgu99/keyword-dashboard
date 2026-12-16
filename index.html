@@ -101,7 +101,7 @@ document.getElementById('search').onclick=async()=>{
  try{
   const rows=[];
   for(let i=0;i<words.length;i+=5){
-   const res=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json','X-Dashboard-Password':pw},body:JSON.stringify({keywords:words.slice(i,i+5)})});
+   const res=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json','X-Dashboard-Password':pw},body:JSON.stringify({keywords:words.slice(i,i+5).map(w=>w.replace(/\s/g,''))})});
    const out=await res.json();
    if(!res.ok)throw new Error(out.error||'조회 실패');
    rows.push(...out.rows);
