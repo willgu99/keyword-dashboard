@@ -35,6 +35,7 @@ th:first-child,td:first-child{text-align:left}.bar-cell{display:flex;align-items
 .card.main{background-image:linear-gradient(rgba(255,255,255,.13) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.13) 1px,transparent 1px);background-size:24px 24px;background-color:#14B8A6}
 .bar i,.ratio i{transform-origin:0 50%;animation:grow 1.3s cubic-bezier(.22,1,.36,1) .55s backwards}
 .badge{display:inline-block;animation:pop .55s cubic-bezier(.22,1,.36,1) backwards}
+tbody tr{animation:up .7s cubic-bezier(.22,1,.36,1) backwards}
 tbody tr:hover td{background:#1E2E4A}
 .date:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#5EEAD4;margin-right:7px;animation:glow 1.8s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -87,7 +88,7 @@ function render(){
  document.getElementById('low-count').textContent=data.filter(d=>d.competition!=='높음').length+'개';
  document.getElementById('result-title').textContent='조회 결과 '+data.length+'개';
  const sorted=[...data].sort((a,b)=>asc?(a[sortKey]>b[sortKey]?1:-1):(a[sortKey]<b[sortKey]?1:-1));
- document.getElementById('rows').innerHTML=sorted.map(d=>`<tr><td><b>${d.keyword}</b></td><td>${fmt(d.pc)}</td><td>${fmt(d.mb)}</td><td><div class="bar-cell"><b>${fmt(d.total)}</b><div class="bar"><i style="width:${d.total/max*100}%"></i></div></div></td><td><span style="animation-delay:${1+sorted.indexOf(d)*0.12}s" class="badge ${d.competition==='높음'?'hi':d.competition==='중간'?'mid':'lo'}">${d.competition}</span></td></tr>`).join('');
+ document.getElementById('rows').innerHTML=sorted.map((d,i)=>`<tr style="animation-delay:${0.5+i*0.08}s"><td><b>${d.keyword}</b></td><td>${fmt(d.pc)}</td><td>${fmt(d.mb)}</td><td><div class="bar-cell"><b>${fmt(d.total)}</b><div class="bar"><i style="width:${d.total/max*100}%"></i></div></div></td><td><span style="animation-delay:${1+i*0.12}s" class="badge ${d.competition==='높음'?'hi':d.competition==='중간'?'mid':'lo'}">${d.competition}</span></td></tr>`).join('');
 }
 document.querySelectorAll('th').forEach(th=>th.onclick=()=>{const k=th.dataset.key;asc=sortKey===k?!asc:false;sortKey=k;render()});
 const API='https://keyword-dashboard.lsy6056.workers.dev/';
