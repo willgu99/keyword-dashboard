@@ -8,7 +8,7 @@
 .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px}
 h1{margin:0;font-size:30px}.sub{color:#C5D2E3;font-size:14px;margin:4px 0 0}
 .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-input{background:#182740;border:1px solid #2B4A63;border-radius:12px;color:#E6EDF7;padding:0 14px;min-height:44px;font:inherit;width:340px;max-width:100%}
+input,textarea{background:#182740;border:1px solid #2B4A63;border-radius:12px;color:#E6EDF7;padding:0 14px;min-height:44px;font:inherit;width:340px;max-width:100%}
 button{font:inherit;cursor:pointer}.primary{background:#14B8A6;color:#042F2E;border:0;border-radius:12px;padding:0 18px;min-height:44px;font-weight:700}
 .date{color:#5EEAD4;border:1px solid #2B4A63;border-radius:999px;padding:8px 12px;font-size:13px}
 .cards{display:flex;flex-wrap:wrap;gap:14px}.card{background:#182740;border-radius:18px;padding:22px 20px;flex:1 1 180px}
@@ -42,7 +42,7 @@ tbody tr:hover td{background:#1E2E4A}
 @media(max-width:640px){.wrap{padding:20px 14px}h1{font-size:24px}.main .big{font-size:38px}input{width:100%}}
 </style></head><body><div class="wrap">
 <div class="head"><div><h1>블로그 대시보드</h1><p class="sub">키워드 대량조회 결과 · 개인용</p></div>
-<div class="controls"><input id="keywords" value="글자수세기, 날짜계산기, QR코드만들기, 특수문자, 할인율계산기, 사진용량줄이기, 인스타폰트, 인스타줄바꿈" aria-label="키워드 입력">
+<div class="controls"><textarea id="keywords" rows="3" aria-label="키워드 입력" style="width:340px;max-width:100%;padding:12px 14px;line-height:1.6;resize:vertical">글자수세기, 날짜계산기, QR코드만들기, 특수문자, 할인율계산기, 사진용량줄이기, 인스타폰트, 인스타줄바꿈</textarea>
 <input id="password" type="password" placeholder="대시보드 암호" style="width:180px" aria-label="대시보드 암호"><button class="primary" id="search">조회하기</button><span class="date" id="date"></span><span class="note" id="status"></span></div></div>
 <div class="cards">
 <div class="card main"><span>총 월 검색량</span><div class="big" id="total">0회</div><div class="ratio"><i id="ratio"></i></div><p id="split"></p></div>
