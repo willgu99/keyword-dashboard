@@ -129,7 +129,6 @@ function render(animate=true){document.body.classList.toggle('no-anim',!animate)
 document.querySelectorAll('.sort').forEach(b=>b.onclick=()=>{const k=b.dataset.key;asc=sortKey===k?!asc:(k==='keyword'||k==='competition');sortKey=k;render(false)});
 const API='https://keyword-dashboard.lsy6056.workers.dev/';
 $('password').addEventListener('keydown',e=>{if(e.key==='Enter')$('search').click()});
-$('keywords').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))$('search').click()});
 $('search').onclick=async()=>{
  const words=$('keywords').value.split(/[,\n]/).map(s=>s.trim()).filter(Boolean);
  if(!words.length){$('status').textContent='키워드를 입력해 주세요';alert('키워드를 입력해 주세요');$('keywords').focus();return}
